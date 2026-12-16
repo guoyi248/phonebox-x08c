@@ -1,0 +1,43 @@
+{
+  "id": "monitor",
+  "title": "额度与电脑",
+  "enabled": true,
+  "widgets": [
+    {
+      "id": "codex", "type": "quotas", "x": 0, "y": 0, "w": 4, "h": 4,
+      "options": { "providers": ["codex"], "currentOnly": true, "rotate": false, "sessionDetails": false }
+    },
+    {
+      "id": "accounts", "type": "push", "x": 0, "y": 4, "w": 4, "h": 2,
+      "appearance": { "fontScale": 115 },
+      "options": { "title": "Codex · 剩余额度", "key": "codex-accounts", "style": "list" }
+    },
+    {
+      "id": "antigravity", "type": "quotas", "x": 4, "y": 0, "w": 4, "h": 4,
+      "options": { "providers": ["antigravity"], "stableLimits": true, "rotate": false }
+    },
+    {
+      "id": "deepseek", "type": "push", "x": 4, "y": 4, "w": 2, "h": 2,
+      "options": { "title": "DeepSeek 余额", "key": "deepseek-balance", "style": "big", "initialValue": "待配置" }
+    },
+    {
+      "id": "today", "type": "push", "x": 6, "y": 4, "w": 2, "h": 2,
+      "options": { "title": "今日消费", "key": "deepseek-today", "style": "big", "initialValue": "—" }
+    },
+    {
+      "id": "cpu", "type": "chart", "x": 8, "y": 0, "w": 4, "h": 1,
+      "options": { "metrics": ["cpu"] }
+    },
+    {
+      "id": "gpu", "type": "chart", "x": 8, "y": 1, "w": 4, "h": 1,
+      "options": { "metrics": ["gpu"] }
+    },
+    {
+      "id": "memory", "type": "meters", "x": 8, "y": 2, "w": 4, "h": 2
+    },
+    {
+      "id": "network", "type": "chart", "x": 8, "y": 4, "w": 4, "h": 2,
+      "options": { "metrics": ["down", "up"] }
+    }
+  ]
+}

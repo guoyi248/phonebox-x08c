@@ -1,0 +1,116 @@
+/* The full-page music card on X08C's 1280 x 800 display. No backdrop filter,
+   conic gradient, container queries, or flex gaps required on Chromium 66. */
+.w.w-media.qq66 {
+  --text:#242326; --muted:#626268; --dim:#818085;
+  display:block; position:relative; overflow:hidden; isolation:isolate;
+  padding:0; border:none; color:#242326; background-color:#e4e3e6;
+  background-image:radial-gradient(ellipse 47% 78% at 83% 17%,#fff4be 0%,#f7e6ad 42%,rgba(255,239,167,0) 92%),
+                   linear-gradient(120deg,#efeff1 0%,#dfdfe2 58%,#e6e4e6 100%);
+  text-align:left; direction:ltr;
+}
+.qq66 .qq66-brand,.qq66 .qq66-state,.qq66 .qq66-info,.qq66 .qq66-lyrics,.qq66 .qq66-open,
+.qq66 .m-controls,.qq66 .m-progress,.qq66 .vol { position:absolute; }
+.qq66 .qq66-brand { left:7.5%; top:7%; font-size:18px; font-weight:600; display:flex; align-items:center; }
+.qq66 .qq66-note {
+  display:inline-block; margin-right:10px; text-align:center; font-size:21px; font-weight:700;
+  width:30px; height:30px; line-height:30px; color:#16160e; background:#f1bd21; border-radius:50%;
+}
+.qq66 .qq66-info { top:17%; left:7.5%; width:43%; }
+.qq66 .qq66-title { margin:0; font-size:3.14vw; font-weight:600; line-height:1.28; letter-spacing:-.025em; }
+.qq66 .qq66-artist { margin-top:9px; font-size:1.76vw; line-height:1.5; color:#646368; }
+.qq66 .qq66-title,.qq66 .qq66-artist,.qq66 .qq66-line { white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
+.qq66 .qq66-title.long { font-size:2.42vw; line-height:1.19; white-space:normal; overflow-wrap:break-word;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+.qq66 .qq66-lyrics {
+  top:39%; bottom:20%; left:7.5%; width:43%; overflow:hidden;
+  font-size:1.96vw; color:#55545b; line-height:5.4vh;
+  -webkit-mask-image:linear-gradient(black 70%,transparent);
+}
+.qq66 .qq66-lyrics.plain {
+  overflow-y:auto; touch-action:pan-y; white-space:pre-line;
+  overflow-wrap:break-word; overscroll-behavior-y:contain;
+}
+.qq66 .qq66-lyrics.plain::after { content:""; display:block; height:12vh; }
+.qq66 .qq66-lyrics-note {
+  position:absolute; top:35%; left:7.5%; width:43%;
+  font-size:1.25vw; line-height:1.5; color:#69676d;
+}
+.qq66 .qq66-lyrics-note.no-words { top:44%; font-size:1.54vw; }
+.qq66 .qq66-lyrics::-webkit-scrollbar { display:none; }
+.qq66 .qq66-line.current { color:#a56a00; font-weight:600; white-space:normal; display:-webkit-box;
+  overflow-wrap:break-word; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+.qq66 .qq66-cue { cursor:pointer; padding:3px 0; }
+.qq66 .qq66-cue:active { color:#915d00; }
+.qq66 .qq66-calibrate { position:absolute; right:8%; bottom:20%; display:flex; }
+.qq66 .qq66-calibrate button { height:47px; padding:0 20px; font-size:17px; font-weight:500;
+  color:#38322a; background:rgba(255,255,255,.6); border:1px solid rgba(17,12,0,.1); border-radius:25px; margin-left:14px; }
+.qq66 .qq66-calibrate button:active { background:#f7d358; }
+.qq66 .qq66-line.previous { color:#85848a; }
+.qq66 .qq66-line[data-ms] { cursor:pointer; }
+.qq66 .qq66-line[data-ms]:active { color:#9c6600; }
+.qq66 .qq66-open {
+  left:7.5%; top:42%; min-width:174px; height:54px; border-radius:27px; padding:0 24px;
+  display:flex; justify-content:center; align-items:center; color:#2b220a; background:#f2c232;
+  font-size:18px; font-weight:600; cursor:pointer;
+}
+.qq66 .qq66-open::after { content:"↗"; margin-left:12px; font-size:21px; font-weight:400; }
+.qq66 .qq66-open:active,.qq66 .qq66-open.busy { background:#e3ac10; }
+.qq66 .qq66-open.err { color:#9b2525; }
+.qq66.qq66-has-text .qq66-open { top:auto; bottom:6%; left:40%; min-width:20%; }
+.qq66 .qq66-state { left:7.5%; bottom:9%; display:flex; align-items:center; color:#54535a; font-size:17px; }
+.qq66 .qq66-state::before { content:""; margin-right:11px; width:9px; height:9px; background:#9b9a9d; border-radius:50%; }
+.qq66.qq66-moving .qq66-state::before { background:#c18900; }
+.qq66 .qq66-disc {
+  position:absolute; top:-25%; right:-7%; width:55%; height:0; padding-bottom:55%; border-radius:50%;
+  pointer-events:none; box-shadow:0 18px 50px rgba(150,110,0,.16),inset 0 0 0 2px rgba(204,157,45,.45);
+  background:
+    linear-gradient(48deg,rgba(255,239,150,.08) 8%,rgba(255,242,151,.77) 22%,rgba(255,237,178,0) 41%,rgba(201,139,12,.2) 65%,rgba(255,248,215,.7) 86%),
+    repeating-radial-gradient(circle at center,transparent 0,transparent 2px,rgba(120,84,0,.1) 3px,rgba(255,252,190,.32) 4px,transparent 5px),
+    radial-gradient(circle at center,#c9952b 0%,#fff0ac 48%,#e5bb42 56%,#e9c655 63%,#ffe784 66%,#dfb83e 68%,#e4bc44 69%,#f9dc80 70%);
+}
+.qq66 .qq66-disc::before {
+  content:""; position:absolute; left:3%; top:3%; right:3%; bottom:3%;
+  border:1px solid rgba(166,114,24,.28); border-radius:50%; box-shadow:0 0 0 7px rgba(255,250,181,.18);
+}
+.qq66 .qq66-press {
+  position:absolute; top:15%; left:15%; width:70%; height:70%; border-radius:50%; overflow:hidden;
+  background:#183830; box-shadow:0 0 0 3px #d6ae42,0 0 0 6px rgba(255,245,179,.34);
+}
+.qq66 .qq66-label,.qq66 .qq66-cover {
+  position:absolute; top:0; left:0; display:flex; width:100%; height:100%; border-radius:50%;
+  flex-direction:column; align-items:center; justify-content:center; object-fit:cover;
+}
+.qq66 .qq66-label {
+  color:#f7eabc;
+  background:
+    linear-gradient(114deg,rgba(255,255,255,.07),rgba(255,255,255,0) 58%),
+    repeating-linear-gradient(132deg,rgba(255,255,255,.025) 0,rgba(255,255,255,.025) 1px,transparent 2px,transparent 17px),
+    radial-gradient(ellipse at top left,#295d51,#11372e 70%,#132723);
+}
+.qq66 .qq66-emblem { font-size:8.7vw; line-height:1.05; transform:rotate(-7deg); }
+.qq66 .qq66-caption { margin-top:20px; font-size:1.65vw; font-weight:600; letter-spacing:3px; }
+/* One small moving surface. The groove, shadow, clipping edge and page stay fixed. */
+.qq66 .qq66-rotor { position:absolute; top:0; left:0; width:100%; height:100%; transform-origin:50% 50%; }
+.qq66 .qq66-rotor.turning { will-change:transform; }
+@keyframes qq66-reveal { from { opacity:.4; } to { opacity:1; } }
+.qq66 .qq66-cover { animation:qq66-reveal 260ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .qq66 .qq66-cover { animation:none; } }
+.qq66 .m-controls { bottom:9%; left:38%; width:24%; justify-content:center; }
+.qq66 .m-controls .ic { margin:0 12px; width:52px; height:52px; color:#242326; }
+.qq66 .m-controls .ic,.qq66 .vol .ic { display:flex; align-items:center; justify-content:center; padding:0; }
+.qq66 .m-controls .ic:focus,.qq66 .vol .ic:focus { outline:0; box-shadow:0 0 0 2px rgba(166,116,0,.25); }
+.qq66 .m-controls .ic svg { width:29px; height:29px; }
+.qq66 .m-controls .ic.play { width:60px; height:60px; color:#fff; background:#eab30f; }
+.qq66 .m-controls .ic.play svg { width:32px; height:32px; }
+.qq66 .m-progress { left:30%; width:40%; bottom:4.6%; }
+.qq66 .m-progress .times { font-size:14px; color:#5e5d62; pointer-events:none; margin-top:0; }
+.qq66 .m-progress .bar { height:32px; position:absolute; left:12%; width:76%; top:50%; transform:translateY(-50%); }
+.qq66 .m-progress .bar::before { background:rgba(0,0,0,.13); }
+.qq66 .m-progress .bar .scrub-tip { color:#fff; }
+.qq66 .vol { bottom:7%; width:19%; right:6%; height:44px; margin:0; }
+.qq66 .vol .ic { color:#333338; width:44px; height:44px; margin-right:6px; }
+.qq66 .vol .vol-val { color:#515156; width:48px; font-size:14px; }
+.qq66 .volr::-webkit-slider-runnable-track { background:linear-gradient(to right,#39393d var(--p),rgba(0,0,0,.15) var(--p)); }
+.qq66 .volr::-webkit-slider-thumb { background:#39393d; }
+.qq66 .offline-msg { z-index:3; color:#eee; background:rgba(19,20,25,.88); }
+.qq66 .offline-msg b { color:#fff; }

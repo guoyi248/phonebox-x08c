@@ -1,0 +1,55 @@
+/* Explicit grid gaps and margins work on the stock WebView 66. */
+.w.card.xc {
+  --ink:#58e2c0; --muted:#a7b5c8; --separator:#263343;
+  display:flex; flex-direction:column; padding:0 20px; overflow:hidden;
+  border-radius:20px; border:1px solid #273442; color:#eef5fd;
+  background:linear-gradient(180deg,#122828 0%,#101923 15%,#0c131c 100%);
+  font:16px/1.25 "Segoe UI","Microsoft YaHei",sans-serif;
+  font-variant-numeric:tabular-nums; text-align:left;
+}
+.w.card.xc-antigravity {--ink:#b49aff;background:linear-gradient(180deg,#211d38,#141927 15%,#0e1420)}
+.w.card.xc-pc {--ink:#80bdff;background:linear-gradient(180deg,#12273d,#111b28 15%,#0d1520)}
+.xc-header,.xc-row,.xc-pair,.xc-network {display:flex;align-items:center}
+.xc-header {height:68px;flex:none;border-bottom:1px solid var(--separator)}
+.xc-header svg {width:30px;height:30px;color:var(--ink);margin-right:11px}
+.xc-title {font-size:25px;font-weight:650;letter-spacing:-.3px}
+.xc-info {margin-left:auto;color:var(--ink);font-size:16px;font-weight:550;white-space:nowrap}
+.xc-footer {flex:none;border-top:1px solid var(--separator);line-height:31px;color:var(--muted);font-size:14px;text-align:center}
+.xc-body {flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden}
+.xc-body>*+* {border-top:1px solid var(--separator)}
+.xc-account,.xc-section,.xc-trend,.xc-storage {display:flex;flex-direction:column;justify-content:center}
+.xc-account {flex:1 0 94px}
+.xc-name {font-size:18px;line-height:22px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xc-plan {margin-left:10px;padding:1px 7px;color:#bed0e5;background:#243344;border-radius:5px;font-size:13px;font-weight:600}
+.xc-pair {margin-top:4px}
+.xc-quota,.xc-speed {flex:1;min-width:0}
+.xc-quota+.xc-quota {margin-left:24px}
+.xc-caption {font-size:15px;color:#cad6e6}
+.xc-value {margin-left:auto;font-size:17px;line-height:20px;font-weight:650}
+.xc-track {height:6px;background:#2b3949;overflow:hidden;border-radius:5px;margin:4px 0}
+.xc-fill {height:100%;border-radius:inherit}
+.xc-remaining {font-size:13px;line-height:17px;color:var(--muted)}
+.xc-section {flex:1 0 auto;padding:18px 0}
+.xc-section-title {font-size:22px;font-weight:600;letter-spacing:-.3px;line-height:28px;margin-bottom:20px}
+.xc-rings {display:grid;grid-template-columns:1fr 1fr;grid-row-gap:20px}
+.xc-part {min-width:0;text-align:center}
+.xc-dial {position:relative;width:146px;height:146px;margin:auto}
+.xc-dial svg {display:block;width:100%;height:100%}
+.xc-number {position:absolute;top:0;left:0;right:0;text-align:center;line-height:146px;font-size:34px;font-weight:650;letter-spacing:-1px}
+.xc-period {margin-top:12px;font-size:18px;font-weight:600}
+.xc-deadline {margin-top:6px;font-size:15px;color:var(--muted)}
+.xc-trend {flex:1.45 0 132px}
+.xc-trend svg {display:block;width:100%;height:65px;margin-top:4px}
+.xc-metric {font-size:21px;font-weight:650}
+.xc-temp,.xc-capacity {margin-left:12px;color:var(--muted);font-size:16px}
+.xc-reading,.xc-load {font-size:32px;line-height:40px;font-weight:650;margin-left:auto}
+.xc-load {font-size:25px}
+.xc-storage {flex:1 0 88px}
+.xc-storage .xc-track {height:9px;margin:10px 0 3px}
+.xc-network {flex:1.25 0 110px}
+.xc-speed+.xc-speed {border-left:1px solid var(--separator);padding-left:24px}
+.xc-direction {color:#9bcbff;font-size:17px;margin-bottom:7px}
+.xc-rate,.xc-unit {display:inline-block}
+.xc-rate {font-size:29px;font-weight:600}
+.xc-unit {font-size:16px;margin-left:7px;color:var(--muted)}
+.xc-none {margin:auto;color:var(--muted)}

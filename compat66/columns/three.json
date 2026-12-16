@@ -1,0 +1,140 @@
+{
+  "pages": [
+    {
+      "id": "procs",
+      "title": "进程",
+      "icon": "⚙️",
+      "enabled": true,
+      "widgets": [
+        {
+          "id": "running",
+          "type": "processes",
+          "x": 0,
+          "y": 0,
+          "w": 6,
+          "h": 6,
+          "options": {
+            "allowKill": false
+          }
+        },
+        {
+          "id": "launch",
+          "type": "shortcuts",
+          "x": 6,
+          "y": 0,
+          "w": 6,
+          "h": 6,
+          "options": {
+            "columns": 2,
+            "ids": [
+              "qqmusic",
+              "weixin",
+              "browser",
+              "gravity",
+              "explorer",
+              "terminal",
+              "taskmgr",
+              "calc",
+              "chatgpt",
+              "claude"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "music",
+      "title": "QQ 音乐",
+      "icon": "🎵",
+      "enabled": true,
+      "idleSec": 0,
+      "widgets": [
+        {
+          "id": "qq",
+          "type": "media",
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 6,
+          "options": {
+            "source": "pc",
+            "qqMusic": true,
+            "shortcut": "qqmusic"
+          }
+        }
+      ]
+    }
+  ],
+  "shortcuts": [
+    {
+      "id": "qqmusic",
+      "label": "QQ 音乐",
+      "icon": "🎧",
+      "color": "#10bf82",
+      "cmd": "%X08C_QQMUSIC%"
+    },
+    {
+      "id": "weixin",
+      "label": "微信",
+      "icon": "💬",
+      "color": "#24c466",
+      "cmd": "%X08C_WEIXIN%"
+    },
+    {
+      "id": "browser",
+      "label": "浏览器",
+      "icon": "🌐",
+      "color": "#379af0",
+      "cmd": "%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe"
+    },
+    {
+      "id": "gravity",
+      "label": "反重力",
+      "icon": "✦",
+      "color": "#899ced",
+      "cmd": "%LOCALAPPDATA%\\Programs\\antigravity\\Antigravity.exe"
+    },
+    {
+      "id": "explorer",
+      "label": "文件",
+      "icon": "📁",
+      "color": "#efb946",
+      "cmd": "%WINDIR%\\explorer.exe"
+    },
+    {
+      "id": "terminal",
+      "label": "终端",
+      "icon": "⌨️",
+      "color": "#8793ad",
+      "cmd": "%LOCALAPPDATA%\\Microsoft\\WindowsApps\\wt.exe"
+    },
+    {
+      "id": "taskmgr",
+      "label": "任务管理器",
+      "icon": "📊",
+      "color": "#41bdb4",
+      "cmd": "%WINDIR%\\System32\\Taskmgr.exe"
+    },
+    {
+      "id": "calc",
+      "label": "计算器",
+      "icon": "🧮",
+      "color": "#828fc0",
+      "cmd": "%WINDIR%\\System32\\calc.exe"
+    },
+    {
+      "id": "chatgpt",
+      "label": "ChatGPT",
+      "icon": "💭",
+      "color": "#2eab90",
+      "cmd": "https://chatgpt.com/"
+    },
+    {
+      "id": "claude",
+      "label": "Claude",
+      "icon": "✳",
+      "color": "#d97e57",
+      "cmd": "https://claude.ai/"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+    {
+        var clock=new DateTimeOffset(2026,12,15,15,30,0,TimeSpan.Zero);
+        var start=QuotaMonitor.ParseDeepSeekReading("""{"is_available":true,"balance_infos":[{"currency":"USD","total_balance":"94","granted_balance":"0","topped_up_balance":"94"},{"currency":"CNY","total_balance":"10.2456","granted_balance":"0","topped_up_balance":"10.2456"}]}""");
+        var day0=QuotaMonitor.NextDeepSeekDay(null,"fixture-a",start,clock);
+        Expect(day0.LastTotal==10.2456m && day0.Spend==0m && day0.Card().GetProperty("sub").GetString()=="估算 · 23:30 起","daily baseline uses unrounded CNY and UTC+8 start");
+        var day1=QuotaMonitor.NextDeepSeekDay(day0,"fixture-a",start with {Total=10.2401m},clock.AddMinutes(5));
+        var topped=QuotaMonitor.NextDeepSeekDay(day1,"fixture-a",start with {Total=100.2401m},clock.AddMinutes(10));
+        Expect(topped.Spend==0.0055m,"top-up cannot erase prior spend");
+        var restored=JsonSerializer.Deserialize<QuotaMonitor.DeepSeekDay>(JsonSerializer.Serialize(topped));
+        var day2=QuotaMonitor.NextDeepSeekDay(restored,"fixture-a",start with {Total=100.1198m},clock.AddMinutes(25));
+        Expect(day2.Spend==0.1258m && day2.Gap && day2.Card().GetProperty("value").GetString()=="¥0.13" && !day2.Card().ToString().Contains("fixture"),"daily persistence, gaps, rounding and redaction");
+        var rolled=QuotaMonitor.NextDeepSeekDay(day2,"fixture-a",start,clock.AddMinutes(30));
+        Expect(rolled.Spend==0m && rolled.Start.Hour==0 && rolled.Start.Minute==0 && !rolled.Gap,"midnight excludes prior day delta");
+        var changed=QuotaMonitor.NextDeepSeekDay(day2,"fixture-b",start,clock.AddMinutes(26));
+        var dollars=QuotaMonitor.NextDeepSeekDay(day2,"fixture-a",start with {Currency="USD"},clock.AddMinutes(26));
+        Expect(changed.Spend==0m && dollars.Spend==0m,"different credentials and currencies reset daily baseline");
+    }
