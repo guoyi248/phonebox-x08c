@@ -3,10 +3,11 @@
 const {app,BrowserWindow,session}=require('electron');
 const fs=require('fs'), path=require('path'), assert=require('assert'), URL=require('url').URL;
 const here=__dirname, out=path.join(here,'results');
-const columnDemo=process.argv.includes('--columns');
+const preview=process.argv.includes('--readme')?require('./columns/readme-preview'):null;
+const columnDemo=!!preview||process.argv.includes('--columns');
 const sevenDemo=columnDemo||process.argv.includes('--quota-seven');
 const quotaDemo=sevenDemo||process.argv.includes('--quota-demo');
-const quotaName=columnDemo?'native-columns':sevenDemo?'quota-seven':'quota-demo';
+const quotaName=preview?'readme-dashboard':columnDemo?'native-columns':sevenDemo?'quota-seven':'quota-demo';
 if(!fs.existsSync(out))fs.mkdirSync(out);
 app.setPath('userData',path.join(here,'build','electron-profile'));
 app.commandLine.appendSwitch('host-resolver-rules','MAP * ~NOTFOUND');
@@ -83,7 +84,9 @@ if(quotaDemo){
 }
 const state={cfgVersion:config.version,evSeq:0,events:[],pc:{seq:1,uptimeSec:9723,cpu:37,ramUsedGb:7,ramTotalGb:16,gpu:{util:23},netDownBps:2000000,netUpBps:260000},audio:{volume:47,muted:false},media:{title:'PhoneBox',artist:'X08C · 模拟数据',playing:true,durMs:180000,posMs:57000,canSeek:true}};
 const columns=columnDemo?require('./columns/native'):null;
+if(preview)preview.quotas(quotas);
 const push=columns?columns.setup(config.config,quotas,state):{};
+if(preview)preview.setup(state);
 async function test(name,original,connected,late){
   const t={name:name,logs:[],api:[],blocked:[]};report.tests.push(t);
   const root=path.join(here,original?'original/assets/www':columnDemo?'build/stock-ui/www':'build/www');
@@ -96,6 +99,7 @@ async function test(name,original,connected,late){
       const h=Object.keys(r.headers||{}).find(k=>k.toLowerCase()==='x-phonebox-panel');
       t.api.push([p,h?r.headers[h]:'missing']);
       if(!connected)return cb({error:-106});
+      if(preview && preview.reply(p,cb))return;
       const data=p.endsWith('/config')?config:p.endsWith('/state')?state:quotaDemo&&p.endsWith('/quotas')?quotas:p.endsWith('/push')?push:{};
       return cb({mimeType:'application/json',data:Buffer.from(JSON.stringify(data))});
     }
@@ -140,10 +144,12 @@ async function test(name,original,connected,late){
   if(late)await js("window.__phoneboxLanguages=['zh-CN'];window.__phoneboxKey='mock-only';if(window.onAndroidTheme)window.onAndroidTheme();");
   await wait(1200);
   if(columns)await columns.seed(js,state,wait);
+  if(preview)await wait(950);
   t.start=await snap();
   await shot(name);save();
   if(columns){
-    await columns.inspect(t,js,state,wait,shot);
+    if(preview)await preview.capture(js,wait,shot);
+    else await columns.inspect(t,js,state,wait,shot);
     win.destroy();save();return;
   }
   if(quotaDemo){
@@ -183,7 +189,8 @@ app.on('ready',async()=>{
       assert(t.start.boot&&!t.start.offline&&!t.start.err.length&&!t.start.fail);
       assert(t.api.some(c=>c[0]==='/agent/api/quotas'&&c[1]==='1'));
       if(columns){
-        columns.check(t,quotas);
+        if(preview)assert.deepStrictEqual(t.start.size,[1280,800]);
+        else columns.check(t,quotas);
         report.pass=true;save();app.exit(0);return;
       }
       assert.strictEqual(t.accounts.length,sevenDemo?7:3);

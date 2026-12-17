@@ -50,57 +50,55 @@ Android 包基于指定原包重组资源与新增 DEX，再用本地证书签�
 
 **本次归档验证**　在本地隔离副本中用已准备好的依赖完成构建，APK v2 签名与 zipalign 检查通过，原 classes.dex 未变。`results/usb-check.txt` 和 `results/magpie-usb-check.txt` 分别记录 25 和 49 项通过，后者包含重复的基础项目。Agent 正式编译有 14 条警告，涉及程序集引用的版本匹配、可空参数与未赋值测试字段。未在另一台电脑从零下载全部依赖，未把归档新生成的签名包再装到音箱。
 
+### 复现界面截图
+
+完成本地构建后，在隔离的测试目录中用 Electron 3.1.13（Chromium 66）运行以下命令。请将可执行文件路径换成本地副本。此旧版引擎仅用于离线兼容性测试。
+
+```powershell
+& 'C:\Tools\Electron-3.1.13\electron.exe' .\test66.js --readme
+```
+
+测试加载 `build/stock-ui/www`，用内存中的模拟接口提供额度、进程、曲目、封面和歌词，无需连接音箱、运行 Agent 或登录账号。生成的 `results/readme-dashboard.png`、`results/readme-processes.png` 和 `results/readme-music.png` 供人工检查，不会自动覆盖 README 里的图片。用 `--columns` 替换 `--readme` 可运行原有三页交互测试。原生悬浮按钮需在实机验证。
+
 ## 3. 首次部署前配置电脑
 
-以下命令均从 `compat66` 运行。在 Windows 当前用户环境变量中配置本机信息，重新打开终端使其生效。环境变量值不写入公开模板。
+以下命令均从 `compat66` 运行。下表均为可选设置，按需在 Windows 当前用户环境变量中配置，重新打开终端使其生效。环境变量值不写入公开模板。
 
 | 变量 | 填写内容 |
 | --- | --- |
-| `X08C_SERIAL` | 本人已授权、通过 USB 连接的目标设备在 `adb devices` 输出中的序列号 |
-| `X08C_MAGPIE` | 本机 Magpie 命令行程序的完整路径，必须支持 `accounts codex --json` |
+| `X08C_SERIAL` | 仅手动指定设备时需要。`Pair-USB.cmd` 自动识别唯一已授权的 USB 设备，日常启动可读取已配对的设备记录 |
+| `X08C_MAGPIE` | 要显示 Codex 账号时，指定支持 `accounts codex --json` 的 Magpie 命令行程序完整路径 |
 | `X08C_QQMUSIC`、`X08C_WEIXIN` | 本机 QQ 音乐与微信的可执行文件完整路径 |
 | `X08C_CHATGPT_AUMID`、`X08C_CLAUDE_AUMID` | 可选的已注册 Windows 应用 ID。留空或名称不匹配时使用固定网站入口 |
 
-- 首次设置会检查 [three.json](compat66/columns/three.json) 中前八个应用的路径，包括 Edge、Antigravity 和 Windows Terminal。请先按本机安装位置改好本地副本，保留按钮 ID 和顺序。个性化后的配置不要提交。
+- 首次设置会检查 [three.json](compat66/columns/three.json) 中前八个应用的路径，包括 Edge、Antigravity 和 Windows Terminal。路径不存在的按钮自动隐藏。如需修改路径，请保留按钮 ID 和顺序。个性化后的配置不要提交。
 - 反重力可选。参考 [Google 文档](https://antigravity.google/docs/install/) 准备本机已登录的官方 agy。本次使用 1.5.31，放在 `tools/agy/agy.exe`，启动脚本校验固定 SHA-512。此版本缺失时不提供该项额度，请勿用不明来源程序代替。
 - DeepSeek 可选。用 `Set-DeepSeek.cmd` 在本机输入密钥，使用 Windows 当前用户 DPAPI 保护。无需写进代码。消费估计与账单可能不同。
 - QQ 音乐启用 SMTC。歌词放入 `private/X08C-Magpie/lyrics/歌手 - 歌名.lrc`，编码 UTF-8。缺图时可在 `covers` 子目录放同名 JPG 或 PNG。只有在同意发送曲名和歌手时，才在 `private/X08C-Magpie/lyrics-online.flag` 中写入 `lrclib`。
 
 ## 4. 配对、无线运行与退出
 
-确认机型及授权状态，保持音箱独立供电、双方在同一受信任家庭 /24 网段。脚本要求该网段只有一个匹配的电脑网卡，端口 18765 和 8766 可用。不要同时启动原版和适配版 Agent。首次使用时确认没有需要保留的旧签名版本，按需执行以下步骤。
+保持音箱独立供电，双方在同一受信任家庭 /24 网段。脚本要求该网段只有一个匹配的电脑网卡，端口 18765 和 8766 可用。退出其他 PhoneBox Agent。仅连接一台已授权 USB 调试的 X08C。
 
 ```powershell
-$adb = '..\Tools\platform-tools\adb.exe'
-& $adb devices
-& $adb -s $env:X08C_SERIAL shell getprop ro.product.model
-& $adb -s $env:X08C_SERIAL shell dumpsys webviewupdate
-& $adb -s $env:X08C_SERIAL shell df -h /data
-```
-
-当设备状态为 `device` 且型号为 `X08C` 时，准备独立包和配套 Agent。首次启动会在本地生成配对配置。
-
-```powershell
-& $adb -s $env:X08C_SERIAL install -r .\dist\PhoneBox-0.11.3-X08C-WV66-three.apk
 Expand-Archive -LiteralPath .\dist\PhoneBoxAgent-0.11.3-WV66-Magpie-win-x64.zip -DestinationPath .\run\Agent
-.\Start-X08C.ps1 -PairUsb -ThreePages
+.\Pair-USB.cmd
 ```
 
-打开 PB WV 66，等待下方命令返回 True。若要启用米家浮动返回键，仅为该应用开启“显示在其他应用上层”权限。
+配对脚本核对机型。若尚未安装 PB WV 66，脚本会检查 `dist` 中三页 APK 和相邻的 `.apk.sha256`，再询问是否安装。已有同包名应用时跳过安装。保持面板打开，脚本收到 USB 配对回执后自动切换到 Wi-Fi。看到 `Wi-Fi live` 才拔掉 USB 数据线，保留音箱电源。
+
+日常运行 `.\Start-WiFi.cmd`，用 `.\Test-X08C.ps1` 检查连接。双方 IP 变化后可执行 `.\Start-X08C.ps1 -Stop`，接回 USB 并重新运行 `.\Pair-USB.cmd`。
+
+### 返回面板与升级
+
+- 若要从米家一键回到额度页，为 PB WV 66 开启“显示在其他应用上层”权限。离开面板后轻点左下角「额度」或从按钮向右滑。长按约 0.65 秒切换到小箭头，再次长按展开。
+- 若系统回收了面板或开机后找不到入口，可接回已配对的音箱，运行 `.\Open-Panel-USB.cmd`。只检查连接用 `.\Open-Panel-USB.ps1 -CheckOnly`。打开脚本不负责安装、配对或修改权限。
+- 更新原生功能需要继续使用原 APK 签名。下载版与自行生成的签名通常不同，请保留已有安装和配对配置。仅当确定是同一签名、只连接了目标音箱时，才执行下面的覆盖更新。
 
 ```powershell
-Select-String -Quiet -SimpleMatch 'X08C Wi-Fi settings served over authenticated USB' -LiteralPath .\private\X08C-Magpie\stdout.log
+& '..\Tools\platform-tools\adb.exe' -d install -r .\dist\PhoneBox-0.11.3-X08C-WV66-three.apk
+.\Open-Panel-USB.cmd
 ```
-
-停止配对实例并启动日常无线模式。等待面板重新连上后测试。
-
-```powershell
-.\Start-X08C.ps1 -Stop
-.\Start-X08C.ps1
-.\Test-X08C.ps1
-```
-
-实时采样递增且音箱连接成功后即可拔掉 USB 数据线。日常运行只需保持双端在线。若双方 IP 发生变化，停止专用 Agent，接回 USB，运行 `.\Start-X08C.ps1 -PairUsb`，然后重复无线切换步骤。停止专用 Agent 用 `.\Start-X08C.ps1 -Stop`。
 
 ## 5. 维护和回退
 

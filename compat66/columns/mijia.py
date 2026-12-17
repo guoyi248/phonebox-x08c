@@ -131,6 +131,7 @@ _STUBS = {
         public static final String NOTIFICATION_SERVICE="notification";
         public static final String WINDOW_SERVICE="window";
         public native String getPackageName();
+        public native Context getApplicationContext();
         public native Object getSystemService(String name);
         public native android.content.res.Resources getResources();
         public native void startActivity(android.content.Intent intent);
@@ -233,9 +234,17 @@ _STUBS = {
     }''',
     'view.ViewGroup':'''class ViewGroup extends View {
         public ViewGroup(android.content.Context c){super(c);}
+        public native int getChildCount();
+        public native View getChildAt(int index);
         public static class LayoutParams {}
         public static class MarginLayoutParams extends LayoutParams { public int topMargin, rightMargin, bottomMargin; }
         public native void addView(View v, LayoutParams params);
+    }''',
+    'webkit.ValueCallback':'''interface ValueCallback<T> { void onReceiveValue(T value); }''',
+    'webkit.WebView':'''class WebView extends android.view.ViewGroup {
+        public WebView(android.content.Context c){super(c);}
+        public native String getUrl();
+        public native void evaluateJavascript(String script, ValueCallback<String> callback);
     }''',
     'widget.FrameLayout':'''class FrameLayout extends android.view.ViewGroup {
         public FrameLayout(android.content.Context a){super(a);}

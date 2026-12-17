@@ -15,7 +15,7 @@ function Set-X08CShortcuts([hashtable]$Layout,[string]$ProfileDir){
         $target=$targets[$shortcut.id]
         if(!$target){
             $shortcut.cmd=[Environment]::ExpandEnvironmentVariables($shortcut.cmd)
-            if(!(Test-Path -LiteralPath $shortcut.cmd -PathType Leaf)){throw "Missing application: $($shortcut.label)"}
+            if(!(Test-Path -LiteralPath $shortcut.cmd -PathType Leaf)){ $shortcut.cmd=$null }
             continue
         }
         # The panel can submit only the ID. Targets are fixed and contain no user-supplied arguments.
@@ -39,4 +39,6 @@ function Set-X08CShortcuts([hashtable]$Layout,[string]$ProfileDir){
             [IO.File]::Copy($source,(Join-Path $icons $name),$false)
         } catch { Write-Verbose "Using fallback icon for $($shortcut.id)" }
     }
+    $Layout.shortcuts=@($Layout.shortcuts | Where-Object { $_.cmd })
+    $grid.options.ids=@($Layout.shortcuts.id)
 }

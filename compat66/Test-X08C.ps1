@@ -1,6 +1,7 @@
 param([string]$Magpie=$env:X08C_MAGPIE,[string]$Serial=$env:X08C_SERIAL,[switch]$CompareMagpie,[switch]$Usb,[switch]$CheckLyrics)
 $ErrorActionPreference='Stop'
-if([string]::IsNullOrWhiteSpace($Serial) -or [string]::IsNullOrWhiteSpace($Magpie)){throw 'Set X08C_SERIAL and X08C_MAGPIE in the current user environment first.'}
+if($Usb -and [string]::IsNullOrWhiteSpace($Serial)){throw 'Pass -Serial for USB diagnostics.'}
+if($CompareMagpie -and [string]::IsNullOrWhiteSpace($Magpie)){throw 'Pass -Magpie to compare quota data.'}
 $target=Join-Path $PSScriptRoot 'results\three'
 [void][IO.Directory]::CreateDirectory($target)
 $label=Get-Date -Format 'yyyyMMdd-HHmmss'
@@ -33,11 +34,11 @@ function Test-X08CLayout($Config,$Rows){
     $launch=@($pages[1].widgets | Where-Object type -eq 'shortcuts')
     $expectedIds='qqmusic','weixin','browser','gravity','explorer','terminal','taskmgr','calc','chatgpt','claude'
     if($running.Count -ne 1 -or $running[0].options.allowKill -ne $false -or $launch.Count -ne 1 -or
-        $Config.shortcuts.Count -ne $expectedIds.Count -or $launch[0].options.ids.Count -ne $expectedIds.Count -or
+        @($Config.shortcuts).Count -lt 1 -or @($Config.shortcuts).Count -gt $expectedIds.Count -or
         $launch[0].options.columns -ne 2 -or
-        (Compare-Object $expectedIds $Config.shortcuts.id -CaseSensitive) -or
-        (Compare-Object $expectedIds $launch[0].options.ids -CaseSensitive)){
-        throw 'Expected a read-only process list and ten configured launchers in two columns'
+        ($Config.shortcuts.id -join ',') -cne ($launch[0].options.ids -join ',') -or
+        ($Config.shortcuts.id -join ',') -cne (($expectedIds | Where-Object { $_ -cin $Config.shortcuts.id }) -join ',')){
+        throw 'Expected the read-only process page and a matching subset of the fixed launchers.'
     }
     $player=@($pages[2].widgets | Where-Object id -eq 'qq')
     if($player.Count -ne 1 -or $player[0].type -ne 'media' -or $player[0].options.qqMusic -ne $true -or

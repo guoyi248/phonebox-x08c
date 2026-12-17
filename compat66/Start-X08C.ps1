@@ -23,8 +23,15 @@ if ($Stop) {
     return
 }
 $adb=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\Tools\platform-tools\adb.exe'))
-if([string]::IsNullOrWhiteSpace($Serial) -or [string]::IsNullOrWhiteSpace($Magpie)){throw 'Set X08C_SERIAL and X08C_MAGPIE in the current user environment first.'}
-$mag=(Resolve-Path -LiteralPath $Magpie).Path
+if([string]::IsNullOrWhiteSpace($Serial) -and !$PairUsb){
+    $savedProfile=Join-Path $PSScriptRoot 'private\X08C-Magpie\config.json'
+    if(Test-Path -LiteralPath $savedProfile){$Serial=(Get-Content -Raw -LiteralPath $savedProfile | ConvertFrom-Json).deviceSerial}
+}
+if([string]::IsNullOrWhiteSpace($Serial)){throw 'First connect the speaker, then run Pair-USB.cmd.'}
+$mag=$null
+if(![string]::IsNullOrWhiteSpace($Magpie) -and (Test-Path -LiteralPath $Magpie -PathType Leaf)){
+    $mag=(Resolve-Path -LiteralPath $Magpie).Path
+}
 $pkg='net.oxog.phonebox.panelwv66'
 $running=Get-Process -Name PhoneBoxAgent -ErrorAction SilentlyContinue
 if($running){

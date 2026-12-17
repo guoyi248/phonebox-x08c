@@ -13,6 +13,9 @@ public final class Boot66 extends BroadcastReceiver {
     @Override public void onReceive(Context context, Intent event) {
         if (event == null || !Intent.ACTION_BOOT_COMPLETED.equals(event.getAction())
                 || !"X08C".equalsIgnoreCase(Build.MODEL)) return;
+        // Leave an entry point even if the OS keeps the OEM launcher in front.
+        Context app = context.getApplicationContext();
+        if (app instanceof MijiaApplication) ((MijiaApplication)app).offerReturn();
         Intent launch = new Intent()
                 .setClassName(context.getPackageName(), PANEL)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);

@@ -18,15 +18,16 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.webkit.WebView;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 /**
- * Adds an in-app right-edge gesture on X08C. A separate 52x56 return tab is
- * shown only after this gesture, while away from PhoneBox and when the user
- * granted overlay access. No web interface can invoke either native action.
+ * The X08C return control follows the panel lifecycle, including HOME and
+ * voice navigation. Only a user tap or swipe opens the dashboard.
  * The original Android Activity and APK classes.dex are unmodified.
  */
 public final class MijiaApplication extends Application implements Application.ActivityLifecycleCallbacks {
@@ -36,6 +37,33 @@ public final class MijiaApplication extends Application implements Application.A
     private static final int RETURN_ID = 8066;
     private static final String HANDLE = "phonebox.x08c.mijia";
     private View tab;
+    private boolean compact;
+    private boolean panelVisible;
+    private boolean quotaRequested;
+
+    void offerReturn() {
+        if (!panelVisible && !showTab()) addReturn();
+    }
+
+    // Address only the embedded PhoneBox page. Never navigate external WebViews.
+    private boolean selectQuota(View view) {
+        if (view instanceof WebView) {
+            WebView web = (WebView)view;
+            String url = web.getUrl();
+            if (url == null || !url.startsWith("http://appassets.androidplatform.net/assets/www/index.html")) return false;
+            web.evaluateJavascript("(function(){if(location.origin!=='http://appassets.androidplatform.net'||location.pathname!=='/assets/www/index.html')return;"
+                + "var d=document.querySelector('#dots .dot[data-i=\"0\"]');"
+                + "if(d&&!d.classList.contains('on'))d.click();})();", null);
+            return true;
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group=(ViewGroup)view;
+            for (int i=0; i<group.getChildCount(); ++i) {
+                if (selectQuota(group.getChildAt(i))) return true;
+            }
+        }
+        return false;
+    }
 
     @Override public void onCreate() {
         super.onCreate();
@@ -44,9 +72,19 @@ public final class MijiaApplication extends Application implements Application.A
 
     @Override public void onActivityResumed(final Activity activity) {
         if (!PANEL.equals(activity.getClass().getName())) return;
+        panelVisible = true;
         removeTab();
         clearReturn(activity);
-        View decor = activity.getWindow().getDecorView();
+        final View decor = activity.getWindow().getDecorView();
+        if (quotaRequested) {
+            quotaRequested=false;
+            decor.postDelayed(new Runnable() {
+                @Override public void run() {
+                    if (!panelVisible) return;
+                    try { selectQuota(decor); } catch (RuntimeException ignored) { }
+                }
+            }, 200);
+        }
         if (!(decor instanceof FrameLayout) || decor.findViewWithTag(HANDLE) != null) return;
         final FrameLayout edge = new FrameLayout(activity);
         edge.setTag(HANDLE);
@@ -103,7 +141,7 @@ public final class MijiaApplication extends Application implements Application.A
             Toast.makeText(a, "未找到原厂米家入口", Toast.LENGTH_SHORT).show();
             return;
         }
-        if (!showTab()) addReturn();
+        // The stopped callback provides the return control for this and all other exits.
     }
 
     private Intent backIntent() {
@@ -129,11 +167,11 @@ public final class MijiaApplication extends Application implements Application.A
             if (!Settings.canDrawOverlays(this)) return false;
             final WindowManager wm = (WindowManager)getSystemService(Context.WINDOW_SERVICE);
             final TextView button = new TextView(this);
-            button.setContentDescription("返回 PhoneBox，长按隐藏");
+            button.setContentDescription("打开额度与电脑，长按切换大小");
             button.setGravity(Gravity.CENTER);
             button.setIncludeFontPadding(false);
-            button.setText("›");
-            button.setTextSize(TypedValue.COMPLEX_UNIT_PX, 42f);
+            button.setText(compact ? "›" : "额度 ›");
+            button.setTextSize(TypedValue.COMPLEX_UNIT_PX, compact ? 40f : 24f);
             button.setTextColor(0xffabf6e8);
             GradientDrawable bg = new GradientDrawable();
             bg.setColor(0xe2213238);
@@ -143,13 +181,13 @@ public final class MijiaApplication extends Application implements Application.A
             button.setOnTouchListener(new View.OnTouchListener() {
                 private float x, y;
                 private boolean tracking;
-                private final Runnable hide = new Runnable() {
+                private final Runnable resize = new Runnable() {
                     @Override public void run() {
                         if (!tracking || tab != button) return;
                         tracking = false;
+                        compact = !compact;
                         removeTab();
-                        addReturn();
-                        Toast.makeText(MijiaApplication.this, "已隐藏返回键", Toast.LENGTH_SHORT).show();
+                        offerReturn();
                     }
                 };
 
@@ -161,20 +199,22 @@ public final class MijiaApplication extends Application implements Application.A
                             x = e.getRawX();
                             y = e.getRawY();
                             tracking = true;
-                            v.postDelayed(hide, 650);
+                            v.postDelayed(resize, 650);
                             break;
                         case MotionEvent.ACTION_MOVE:
-                            if (Math.abs(dx) > 14 || dy > 14) v.removeCallbacks(hide);
+                            if (Math.abs(dx) > 14 || dy > 14) v.removeCallbacks(resize);
                             break;
                         case MotionEvent.ACTION_UP:
-                            v.removeCallbacks(hide);
+                            v.removeCallbacks(resize);
                             boolean tap = Math.abs(dx)<22 && dy<22;
                             boolean swipe = dx>=22 && dx>dy;
                             if (tracking && tab == v && (tap || swipe)) {
                                 try {
+                                    quotaRequested = true;
                                     startActivity(backIntent());
                                     // onActivityResumed removes the tab after the panel returns.
                                 } catch (RuntimeException unavailable) {
+                                    quotaRequested = false;
                                     addReturn();
                                 }
                             }
@@ -183,7 +223,7 @@ public final class MijiaApplication extends Application implements Application.A
                         case MotionEvent.ACTION_POINTER_DOWN:
                         case MotionEvent.ACTION_CANCEL:
                             tracking = false;
-                            v.removeCallbacks(hide);
+                            v.removeCallbacks(resize);
                             break;
                         default:
                             break;
@@ -191,7 +231,7 @@ public final class MijiaApplication extends Application implements Application.A
                     return true;
                 }
             });
-            WindowManager.LayoutParams params = new WindowManager.LayoutParams(52,56,
+            WindowManager.LayoutParams params = new WindowManager.LayoutParams(compact ? 48 : 102,56,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
                 PixelFormat.TRANSLUCENT);
@@ -237,9 +277,16 @@ public final class MijiaApplication extends Application implements Application.A
     }
 
     @Override public void onActivityCreated(Activity a, Bundle state) { }
-    @Override public void onActivityStarted(Activity a) { }
+    @Override public void onActivityStarted(Activity a) {
+        if (PANEL.equals(a.getClass().getName())) panelVisible = true;
+    }
     @Override public void onActivityPaused(Activity a) { }
-    @Override public void onActivityStopped(Activity a) { }
+    @Override public void onActivityStopped(Activity a) {
+        if (!PANEL.equals(a.getClass().getName())) return;
+        panelVisible = false;
+        compact = false;
+        offerReturn();
+    }
     @Override public void onActivitySaveInstanceState(Activity a, Bundle state) { }
     @Override public void onActivityDestroyed(Activity a) { }
 }

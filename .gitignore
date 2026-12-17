@@ -47,6 +47,11 @@
 *.lrc
 *.mp3
 *.png
+!/docs/screenshots/dashboard.png
+!/docs/screenshots/processes.png
+!/docs/screenshots/music.png
+!/docs/screenshots/quota-button.png
+!/docs/screenshots/quota-small.png
 *.jpg
 *.jpeg
 *.webp
